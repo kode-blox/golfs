@@ -37,8 +37,8 @@ The implementation remains split by responsibility:
   documentation, and release-authority changes.
 - `validate-image.yaml` builds the image for pull requests and manual runs
   without publishing it.
-- `deliver-documentation.yaml` builds and validates the documentation site,
-  then deploys it for pushes and manual runs selected from `main`.
+- The pipeline calls `dispatch-documentation.yaml` on pushes to `main` that
+  change `docs/`. The workflow sends `docs-source-push` to the shared website.
 - `deliver-development.yaml` prepares the selected development artifacts and,
   when requested, deploys them. It returns any published image digest required
   by production.
@@ -69,28 +69,20 @@ The implementation remains split by responsibility:
 
 ## Pipeline graph
 
-A pull request runs:
+Pull requests and manual runs of `pipeline.yaml` follow the same validation
+path for their respective refs.
 
 ```text
-detect delivery changes -> build and validate documentation when selected
+detect delivery changes
 CI -> validate image build (push=false)
 ```
 
-A manual dispatch of `pipeline.yaml` runs the same validation path for the
-selected ref. When documentation changes are selected, it also builds and
-validates the site; a dispatch from `main` deploys that site:
-
-```text
-detect delivery changes -> build documentation when selected
-ci -> validate-image (push=false)
-```
-
-The top-level pipeline contains these eight business stages:
+The top-level pipeline contains eight stages.
 
 ```text
 ci
 detect-delivery-changes
-deliver-documentation
+dispatch-documentation
 validate-image
 deliver-development
 release-eligibility
@@ -103,7 +95,7 @@ Every applicable push to `main` runs:
 ```text
 select application, chart, documentation, and release-intent changes from
 github.event.before..github.event.after
-  -> build and deploy documentation when selected
+  -> dispatch documentation when selected
 CI
   -> prepare and deploy the selected development components
   -> guard any stable release requested in that same pushed range
@@ -112,8 +104,8 @@ CI
 The push range is always the full `github.event.before..github.event.after`
 range, so a multi-commit push is evaluated as one event. Selection determines
 which components to deliver; it does not select an older source revision. Every
-selected component is built or packaged from the final current `github.sha` and
-uses that full SHA in its development identity.
+selected application or chart artifact is built or packaged from the final
+current `github.sha` and uses that full SHA in its development identity.
 
 The normal development cases are:
 

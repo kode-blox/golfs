@@ -41,11 +41,11 @@ GET /readyz
 GET /metrics
 ```
 
-There are no object proxy or redirect routes. See [Architecture](docs/content/docs/architecture.md), [configuration](docs/content/docs/configuration.md), and [operations](docs/content/docs/operations.md) for the complete contract.
+There are no object proxy or redirect routes. See [Architecture](docs/architecture.md), [configuration](docs/configuration.md), and [operations](docs/operations.md) for the complete contract.
 
 ## Client setup
 
-Create and install the GitHub App, then configure GCM 2.9.0 or later using the exact commands in [GitHub App and GCM setup](docs/content/docs/github-app-and-gcm.md). Set the repository's LFS URL:
+Create and install the GitHub App, then configure GCM 2.9.0 or later using the exact commands in [GitHub App and GCM setup](docs/github-app-and-gcm.md). Set the repository's LFS URL:
 
 ```shell
 git config --local lfs.url "https://lfs.example.com/github.com/OWNER/REPOSITORY/info/lfs"
@@ -63,11 +63,23 @@ go vet ./...
 go build ./cmd/golfs
 ```
 
-See [Testing](docs/content/docs/testing.md) for the current automated coverage, CI checks, and manual external-service gates. The [docs README](docs/README.md) covers website development.
+See [Testing](docs/testing.md) for the current automated coverage, CI checks, and manual external-service gates.
+
+### Documentation development
+
+Edit pages and sidebar metadata in `docs/` and keep static assets in `docs/public/`. Keep a checkout of `kode-blox/website` alongside GOLFS and set `DOCS_SITE=golfs` in the website checkout. Use its Node version and npm commands to preview and validate changes. [Website local development](https://github.com/kode-blox/website#local-development)
+
+The landing page starts at Installation. Set sidebar groups and page order in [`docs/meta.json`](docs/meta.json). Keep canonical filenames aligned with page titles, such as `security.md` for `/security` and `release-process.md` for `/release-process`. Verify behavioral claims against the source and workflows. Keep deployment examples consistent with the [chart README](charts/README.md).
+
+Keep the Security page's H2 sequence of **Protected assets**, **Trust boundaries**, **Controls**, **Accepted limitations**, and **Further reading**. Use a list for protected assets and a table with **Boundary** and **Security requirement** columns for trust boundaries. Under **Controls**, keep the H3 headings **Credentials and authorization**, **Isolation and integrity**, and **Workloads and networking** in that order. Link to the security policy for private reporting and supported versions and to Testing for coverage. [Security policy](SECURITY.md) · [Testing](docs/testing.md)
+
+Pushes to `main` that change `docs/` ask the website to build GOLFS at the pushed commit. [Dispatch Documentation](.github/workflows/dispatch-documentation.yaml) · [Website delivery](https://github.com/kode-blox/website#ci-and-delivery)
+
+After changing navigation or content, check internal links, sidebar order, search, and the Markdown outputs in the website export. The Markdown export includes an index at `llms.txt`, the full corpus at `llms-full.txt`, and individual pages at `llms.mdx/docs/<page>/content.md`.
 
 ## Deployment
 
-A non-root container and Helm chart are included. The chart exposes the public and operations listeners through separate Services and routes only the public Service through the optional Gateway API resources. Follow [Installation](docs/content/docs/installation.mdx) for prerequisites, HTTPS routing, and acceptance checks; use [the chart README](charts/README.md) for Secret and chart installation details.
+A non-root container and Helm chart are included. The chart exposes the public and operations listeners through separate Services and routes only the public Service through the optional Gateway API resources. Follow [Installation](docs/installation.mdx) for prerequisites, HTTPS routing, and acceptance checks. Use [the chart README](charts/README.md) for Secret and chart installation details.
 
 ## License and provenance
 

@@ -256,7 +256,3 @@ AgentNotes/
 
 # Helm package artifacts
 charts/*.tgz
-
-# Documentation application artifacts
-docs/.source/
-docs/next-env.d.ts

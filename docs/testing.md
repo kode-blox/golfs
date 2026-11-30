@@ -32,15 +32,15 @@ The [CI workflow](https://github.com/kode-blox/golfs/blob/main/.github/workflows
 
 Pull requests and manual runs of the main pipeline also validate the image build without publishing it. See [Release process](/release-process) for the trigger and delivery graph.
 
-For website changes, use the Node version in `.nvmrc` and the root npm workspace. After installing dependencies as described in the [docs README](https://github.com/kode-blox/golfs/blob/main/docs/README.md), run:
+Set up the shared website with `DOCS_SITE=golfs`, then run these checks from the website checkout. [Documentation development](https://github.com/kode-blox/golfs/blob/main/README.md#documentation-development)
 
 ```shell
-npm run lint --workspace @kode-blox/golfs-docs
-npm run types:check --workspace @kode-blox/golfs-docs
-npm run build --workspace @kode-blox/golfs-docs
+npm run lint
+npm run types:check
+npm run build
 ```
 
-The documentation workflow runs those checks and validates the generated static site. When changing page names, navigation, or links, inspect the exported HTML, search URLs, `llms.txt`, `llms-full.txt`, and individual Markdown routes in `docs/out`. The build does not validate the behavior of linked external services.
+The website pipeline runs those checks and validates the generated static site. When changing page names, navigation, or links, inspect the exported HTML, search URLs, `llms.txt`, `llms-full.txt`, and individual Markdown routes in the website's `out/` directory. The build does not validate the behavior of linked external services.
 
 ## Manual external-service gates
 
