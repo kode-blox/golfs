@@ -31,6 +31,6 @@ Start at `main.go` to see composition, then read the interfaces before their ada
 
 ## Deployment and documentation tooling
 
-The Dockerfile produces a non-root Debian-based container with CA certificates. Helm templates wire configuration, Secrets, the two Services, and optional cluster integrations; they do not provision GitHub or object storage. [Installation](/installation) covers those dependencies.
+The `Containerfile` produces a non-root Debian-based container with CA certificates. Helm templates wire configuration, Secrets, the two Services, and optional cluster integrations; they do not provision GitHub or object storage. [Installation](/installation) covers those dependencies.
 
 The shared `kode-blox/website` application uses TypeScript, React, Next.js, and the Fumadocs MDX Macro API, Core, and Base UI. It exports static HTML, search data, Open Graph images, and processed Markdown. GOLFS keeps authored pages in `docs/` and static assets in `docs/public/`. The GOLFS README describes how to preview changes and where to find the generated outputs. [Documentation development](https://github.com/kode-blox/golfs/blob/main/README.md#documentation-development)

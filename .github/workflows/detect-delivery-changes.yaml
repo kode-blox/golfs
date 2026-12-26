@@ -64,7 +64,7 @@ jobs:
         with:
           base-ref: ${{ steps.event-range.outputs.base-ref }}
           head-ref: ${{ steps.event-range.outputs.head-ref }}
-          pattern: '^(?:Dockerfile|\.dockerignore|go\.mod|go\.sum|VERSION|cmd/.+|internal/.+)$'
+          pattern: '^(?:Containerfile|\.dockerignore|go\.mod|go\.sum|VERSION|cmd/.+|internal/.+)$'
 
       - id: chart
         name: Detect chart changes
