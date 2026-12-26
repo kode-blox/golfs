@@ -3,7 +3,7 @@ title: Configuration
 description: Environment variables, startup validation, listeners, limits, and runtime configuration.
 ---
 
-GOLFS reads configuration from environment variables and fails startup before readiness if required values are missing or unsafe.
+GOLFS reads configuration from environment variables. If the working directory contains a `.env` file, GOLFS uses it to fill unset variables before validation. A missing file is fine. An unreadable or malformed file stops startup.
 
 Start with [Installation](/installation) for the deployment sequence. The chart maps non-secret values through `environmentsVars` and credentials through a runtime Secret; [GitHub App and GCM setup](/github-app-and-gcm) covers App provisioning and client authentication.
 
@@ -34,6 +34,16 @@ For static S3 credentials, supply `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY
 | `GOLFS_DEV_ALLOW_HTTP`    |      `false` | Allows HTTP public and S3 endpoints for local development only |
 
 The public URL cannot contain credentials, a query, fragment, or non-root path. Production public and S3 endpoints must use HTTPS.
+
+## Local development
+
+Copy [`.env.example`](https://github.com/kode-blox/golfs/blob/main/.env.example) to `.env` in the repository root. Use a development App, test repository, and private test bucket. Put the full PEM in double quotes with `\n` between lines. Check that the AWS SDK will use development credentials.
+
+Run `go run ./cmd/golfs` from that directory or use **go build golfs** in GoLand. Both run the usual external startup checks. [Local Go checks](/testing#local-go-checks) need no credentials.
+
+Keep both listeners on `127.0.0.1`. An explicitly empty `GOLFS_HTTP_ADDR` or `GOLFS_ADMIN_ADDR` overrides the file and selects the default address on all interfaces.
+
+The `.env` file is intended for local development. In production, supply settings through the process environment and keep `.env` out of the working directory.
 
 ## Startup and readiness
 

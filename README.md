@@ -63,7 +63,17 @@ go vet ./...
 go build ./cmd/golfs
 ```
 
-See [Testing](docs/testing.md) for the current automated coverage, CI checks, and manual external-service gates.
+These checks run without a `.env` file or service credentials. See [Testing](docs/testing.md) for coverage and manual external-service checks.
+
+### Run the server locally
+
+1. Copy [`.env.example`](.env.example) to `.env` in the project root. Keep both listeners on loopback.
+2. Fill in the [required settings](docs/configuration.md#required) for a development GitHub App installed on a test repository and a private test bucket. Use development credentials for the AWS SDK.
+3. Run `go run ./cmd/golfs` from the project root or use **go build golfs** in GoLand.
+
+GOLFS reads `.env` from the working directory if present. Existing process variables take precedence. If you already supply the settings through the environment, skip the file. Keep secrets out of the template, shared IDE settings, and logs.
+
+Startup verifies the App and its allowed installations with GitHub and checks S3 bucket access before opening either listener.
 
 ### Documentation development
 

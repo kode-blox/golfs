@@ -15,11 +15,12 @@ go vet ./...
 go build ./cmd/golfs
 ```
 
-These commands do not start the service or require real GitHub/S3 credentials. Current test coverage is concentrated in four files:
+These commands do not start the service or require real GitHub/S3 credentials. The suite covers the following areas.
 
 | Test file                                  | What it checks                                                                                                                                |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `internal/config/config_test.go`           | Installation-ID allowlist parsing, including missing, malformed, nonpositive, and duplicate entries                                           |
+| `internal/config/dotenv_test.go`           | Optional `.env` loading, environment precedence, validation, and safe error messages using temporary files                                    |
 | `internal/forge/github/github_test.go`     | Allowlisted authorization, early denial of other installations, and startup checks for all configured installations using a local HTTP server |
 | `internal/lfs/handler_test.go`             | Upload action selection, existing-object size conflicts, Verify outcomes, and download size checks using fake providers                       |
 | `internal/storage/s3store/s3store_test.go` | Sharded keys, OID validation, signed upload headers, path and expiry, and HEAD size checks using local presigning and a test HTTP server      |

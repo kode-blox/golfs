@@ -25,6 +25,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 // Runtime defaults and hard protocol limits.
@@ -64,8 +66,13 @@ type Config struct {
 	AllowHTTP     bool
 }
 
-// Load reads and validates the public environment-variable contract.
+// Load fills unset environment variables from an optional .env in the working
+// directory, then reads and validates the server configuration.
 func Load() (Config, error) {
+	if err := loadDotEnv(); err != nil {
+		return Config{}, err
+	}
+
 	cfg := Config{
 		PublicURL:              strings.TrimRight(os.Getenv("GOLFS_PUBLIC_URL"), "/"),
 		HTTPAddress:            envOrDefault("GOLFS_HTTP_ADDR", DefaultHTTPAddress),
@@ -106,6 +113,27 @@ func Load() (Config, error) {
 	return cfg, nil
 }
 
+func loadDotEnv() error {
+	values, err := godotenv.Read(".env")
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		// Parser errors can include lines containing credentials.
+		return errors.New("cannot read or parse .env")
+	}
+	for name, value := range values {
+		// LookupEnv respects both empty values and case-insensitive names on Windows.
+		if _, set := os.LookupEnv(name); set {
+			continue
+		}
+		if err := os.Setenv(name, value); err != nil {
+			return errors.New("invalid environment entry in .env")
+		}
+	}
+	return nil
+}
+
 // Validate fails closed on ambiguous or unsafe production configuration.
 func (c Config) Validate() error {
 	required := map[string]string{
@@ -138,10 +166,8 @@ func (c Config) Validate() error {
 	}
 
 	publicURL, err := url.Parse(c.PublicURL)
-	if err != nil {
-		return fmt.Errorf("parse GOLFS_PUBLIC_URL: %w", err)
-	}
-	if publicURL.Scheme == "" || publicURL.Host == "" || publicURL.User != nil || publicURL.RawQuery != "" || publicURL.Fragment != "" {
+	// A parse error may include credentials from the rejected URL.
+	if err != nil || publicURL.Scheme == "" || publicURL.Host == "" || publicURL.User != nil || publicURL.RawQuery != "" || publicURL.Fragment != "" {
 		return errors.New("GOLFS_PUBLIC_URL must be an absolute origin without credentials, query, or fragment")
 	}
 	if publicURL.Path != "" && publicURL.Path != "/" {
